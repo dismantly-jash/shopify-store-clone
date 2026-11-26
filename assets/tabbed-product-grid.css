@@ -130,8 +130,12 @@
     padding-top:20px;
     text-align:left;
 }
+/* The tab's cards draw their own 1px border, whichever way component-card.css
+   outlines a card (a border since INV-5764, a box-shadow before it), so this
+   section can go live on its own. */
 .tabbed-product-grid .product-grid .card-wrapper {
-    border-color: #EAEAEA;
+    border: 1px solid #EAEAEA;
+    box-shadow: none;
 }
 @media screen and (min-width:1081px){
     @media screen and (max-width:1281px){
