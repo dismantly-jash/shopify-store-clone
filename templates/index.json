@@ -356,7 +356,7 @@
             "tab_left_subheading": "Good quality tested lights",
             "tab_left_description": "",
             "button_label": "View All",
-            "button_link": "/search?q=*&options%5Bprefix%5D=last&filter.p.m.custom.type=PART&filter.p.m.custom.part_type=Left%20Headlight&filter.p.m.custom.part_type=Right%20Headlight&filter.p.m.custom.part_type=Left%20Taillight&filter.p.m.custom.part_type=Right%20Taillight&filter.p.m.custom.part_type=High%20Level%20Stoplight",
+            "button_link": "/search?q=*&options%5Bprefix%5D=last&filter.p.m.custom.type=PART&filter.p.m.custom.part_type=Left%20Headlamp&filter.p.m.custom.part_type=Right%20Headlamp&filter.p.m.custom.part_type=Left%20Headlight&filter.p.m.custom.part_type=Right%20Headlight&filter.p.m.custom.part_type=Left%20Tail%20Light&filter.p.m.custom.part_type=Right%20Tail%20Light&filter.p.m.custom.part_type=Left%20Taillight&filter.p.m.custom.part_type=Right%20Taillight&filter.p.m.custom.part_type=3rd%20Brake%20Light&filter.p.m.custom.part_type=High%20Level%20Stoplight&filter.p.m.custom.part_type=Daytime%20Running%20Light",
             "tab_name": "Headlights & Taillights",
             "match_keyword": "light",
             "collection_product_list": "",
