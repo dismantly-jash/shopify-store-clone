@@ -15,6 +15,13 @@ Last pushed to the live theme at `22f53d2` (CLI-953 Request Part: six Figma vehi
 417 Motoring was published on 2026-10-06, so it is **live**: pushes need
 `--allow-live`, and pull-before-push applies from now on.
 
+**Access (since 2026-11-26): a Theme Access password, not the CLI login.** The
+staff login lost access to the store, so `SHOPIFY_CLI_THEME_TOKEN` (a `shptka_…`
+password from the Theme Access app, per store) lives in `~/.zshenv`. Claude's Bash
+runs from a profile snapshot, so `source ~/.zshenv` before any `shopify theme …`
+command. Never commit or print the token. It is store-specific: the sibling stores
+need their own.
+
 ⚠️ **New section settings: push the section before the templates that use it.**
 If a template arrives before its section's schema defines a setting, Shopify
 silently drops that setting. `default_copy` on the policy pages was lost
