@@ -274,13 +274,13 @@
 }
 @media screen and (min-width: 990px) {
   /* the tile is as tall as the row of three cards beside it (Figma: both 579px).
-     The minimum is the card's own height (537px: 270px photo + the clamped text and
-     buttons), so an empty tab's tile, which has no cards to stretch against, stays
-     the same size as a populated one instead of dropping to 500px. */
+     The minimum is the card's own height (548px: 270px photo + the clamped text and
+     buttons + the 1px border), so an empty tab's tile, which has no cards to stretch
+     against, stays the same size as a populated one instead of dropping to 500px. */
   .tabbed-product-grid .tab-inner .tab-left {
     align-self: stretch;
     height: auto;
-    min-height: 537px;
+    min-height: 548px;
   }
 }
 @media screen and (max-width: 989px) {
