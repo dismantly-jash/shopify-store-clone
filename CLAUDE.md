@@ -237,14 +237,16 @@ buttons read **"Buy Now"** (the part page's own button stays "Buy It Now", as in
 (CLI-655). Those sections read the collections `parts` and `vehicle`
 and the `custom.make`/`part_type` metafields. The make filters assume Corvette is
 stored as Chevrolet, GTR as Nissan and BMW M Sport as BMW.
-**Tab grid keywords** (`2b2a817`): each tab's "Product match keywords" field
-(theme editor → Home page → Tabbed product grid → the tab) takes a comma-separated
-list, e.g. `Engine, Motor, Long Block`. A part shows if its title or `custom.part_type`
-contains any of the words, ignoring case. The current values are `Engine`,
-`Transmission`, `light`, `ECU` and `Exterior`. The client edits these. Limit:
-without a collection picked, each tab scans `collections.all.products`, which Liquid
-caps at the first 50 products. Once there are real listings, give each tab an
-automated collection (rule: Part type contains …) in admin.
+**Tab grid parts** (2026-11-26): each home tab shows the same parts its **View All**
+link finds. The section reads the link's `filter.p.m.custom.part_type=…` values and
+lists parts whose `custom.part_type` is exactly one of them (case aside), scanning the
+whole catalogue inside `{% paginate … by 250 %}` (a plain loop saw only the first 50
+products, which is why a 254-part store showed a Fuse Box under Engines and none of
+its engines). Edit a tab's part types by editing its View All link in the theme editor
+(Home page → Tabbed product grid → the tab). A link without that filter falls back to
+the "Product match keywords" field, read as exact part types. Title matching is gone.
+The tile photo is a CSS background in both states, with a 537px desktop minimum (the
+card height), so an empty tab's tile is the same size as a populated one.
 Traps hit on the home page:
 - Figma read the **Australian Auto Parts** file twice after the user touched it,
   even from a separate window. Check every read's content for 417 (red, US) and

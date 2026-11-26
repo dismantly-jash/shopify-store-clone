@@ -25,40 +25,6 @@
     {% endif %}
   }
   {% for block in section.blocks %}
-    {%- liquid
-      if block.settings.collection_product_list != blank
-        assign products_source = block.settings.collection_product_list.products
-      else
-        assign products_source = collections.all.products
-      endif
-
-      assign match_keywords = block.settings.match_keyword | default: block.settings.tab_name | downcase | split: ','
-      assign has_match = false
-      for product in products_source
-        if block.settings.tab_name == blank
-          assign has_match = true
-          break
-        endif
-        if product.metafields.custom.type == 'VEHICLE'
-          continue
-        endif
-        assign tab_probe = product.title | downcase
-        assign tab_pt = product.metafields.custom.part_type.value | downcase
-        for kw_raw in match_keywords
-          assign kw = kw_raw | strip
-          if kw != blank
-            if tab_probe contains kw or tab_pt contains kw
-              assign has_match = true
-              break
-            endif
-          endif
-        endfor
-        if has_match
-          break
-        endif
-      endfor
-    -%}
-    {% if has_match %}
     .tabbed-product-grid  .main-{{ block.id }}{
      {%- if block.settings.main_image_tab != blank -%}
      background-image:url({{ block.settings.main_image_tab | img_url: '800x' }});
@@ -66,7 +32,6 @@
      background-image:url({{ block.settings.main_image_asset | asset_url }});
      {%- endif -%}
     }
-    {% endif %}
   {% endfor %}
 {% endstyle %}
 
@@ -83,61 +48,61 @@
     {% endif %}
   
     {% for block in section.blocks %}
+      {%- comment -%} Which parts belong in this tab. The View All link already says:
+        its filter.p.m.custom.part_type=… values are exactly what the search page
+        lists, so the tab reads them and the two can't disagree. A link without
+        that filter falls back to the "Product match keywords" field, read as
+        exact part types. {%- endcomment -%}
       {%- liquid
-        if block.settings.collection_product_list != blank
-          assign products_source = block.settings.collection_product_list.products
-        else
-          assign products_source = collections.all.products
-        endif
-
-        assign match_keywords = block.settings.match_keyword | default: block.settings.tab_name | downcase | split: ','
-        assign has_match = false
-        for product in products_source
-          if block.settings.tab_name == blank
-            assign has_match = true
-            break
-          endif
-          if product.metafields.custom.type == 'VEHICLE'
-            continue
-          endif
-          assign tab_probe = product.title | downcase
-          assign tab_pt = product.metafields.custom.part_type.value | downcase
-          for kw_raw in match_keywords
-            assign kw = kw_raw | strip
-            if kw != blank
-              if tab_probe contains kw or tab_pt contains kw
-                assign has_match = true
-                break
+        assign tab_types = ''
+        if block.settings.button_link contains 'filter.p.m.custom.part_type='
+          assign link_pairs = block.settings.button_link | split: '?' | last | split: '&'
+          for pair in link_pairs
+            assign pair_key = pair | split: '=' | first
+            if pair_key == 'filter.p.m.custom.part_type'
+              assign pair_value = pair | split: '=' | last | url_decode | downcase | strip
+              if pair_value != blank
+                assign tab_types = tab_types | append: '|' | append: pair_value | append: '|'
               endif
             endif
           endfor
-          if has_match
-            break
-          endif
-        endfor
+        else
+          assign match_keywords = block.settings.match_keyword | default: block.settings.tab_name | downcase | split: ','
+          for kw_raw in match_keywords
+            assign kw = kw_raw | strip
+            if kw != blank
+              assign tab_types = tab_types | append: '|' | append: kw | append: '|'
+            endif
+          endfor
+        endif
+        assign tab_limit = section.settings.products_per_tab | default: 3
+      -%}
+      {%- comment -%} One pass over the whole catalogue. Liquid's for loop sees only
+        the first 50 of a collection; inside paginate it sees up to 250 per page,
+        which is why the 2 engines in a 254-part store were never reached. {%- endcomment -%}
+      {%- capture tab_cards -%}
+        {%- if block.settings.collection_product_list != blank -%}
+          {%- paginate block.settings.collection_product_list.products by 250 -%}
+            {%- render 'tabbed-grid-cards', products: block.settings.collection_product_list.products, tab_types: tab_types, tab_name: block.settings.tab_name, limit: tab_limit, section: section -%}
+          {%- endpaginate -%}
+        {%- else -%}
+          {%- paginate collections.all.products by 250 -%}
+            {%- render 'tabbed-grid-cards', products: collections.all.products, tab_types: tab_types, tab_name: block.settings.tab_name, limit: tab_limit, section: section -%}
+          {%- endpaginate -%}
+        {%- endif -%}
+      {%- endcapture -%}
+      {%- liquid
+        assign has_match = false
+        if tab_cards contains '<li'
+          assign has_match = true
+        endif
       -%}
       <div class="tab-content  {% unless has_match %}no-product-found{% endunless %} {% if forloop.first %}active{% endif %}" id="tab-{{ block.id }}">
         <div class="tab-inner">
           <div class="tab-left main-{{ block.id }}">
-             {% unless has_match %}
-              {%- if block.settings.main_image_tab != blank -%}
-                {%- liquid
-                  assign image_height = block.settings.main_image_tab.width | divided_by: block.settings.main_image_tab.aspect_ratio
-                -%}
-                {{
-                  block.settings.main_image_tab
-                  | image_url: width: 3840
-                  | image_tag:
-                    width: block.settings.main_image_tab.width,
-                    height: image_height,
-                    class: 'tab-image-element',
-                    sizes: '100vw',
-                    widths: '450, 660, 900, 1320, 1800, 2136, 2400, 3600, 7680'
-                }}
-              {%- elsif block.settings.main_image_asset != blank -%}
-                <img src="{{ block.settings.main_image_asset | asset_url }}" class="tab-image-element" alt="" loading="lazy">
-              {%- endif -%}
-            {% endunless %}
+            {%- comment -%} The photo is the tile's CSS background in both states (the
+              style block above). An <img> here made the empty tile take the photo's own
+              height, so it jumped between the empty and populated states. {%- endcomment -%}
             <div class="tab-left-content left">
               {%if block.settings.tab_left_subheading != blank %}
                 <span>{{ block.settings.tab_left_subheading }}</span>
@@ -175,67 +140,7 @@
                 </div>
               </li>
             {% else %}
-              {%- comment -%} One row only: the grid is 3-up, so cap what we render {%- endcomment -%}
-              {% assign tab_limit = section.settings.products_per_tab | default: 3 %}
-              {% assign shown = 0 %}
-              {% for product_tab in products_source %}
-                {% if shown >= tab_limit %}{% break %}{% endif %}
-                {%- comment -%} Parts tabs must not list vehicles, whose titles carry
-                    strings like "ENGINE CODE: ..." and match the keyword {%- endcomment -%}
-                {% if product_tab.metafields.custom.type == 'VEHICLE' %}{% continue %}{% endif %}
-                {%- liquid
-                  assign loop_probe = product_tab.title | downcase
-                  assign loop_pt = product_tab.metafields.custom.part_type.value | downcase
-                  assign card_match = false
-                  for kw_raw in match_keywords
-                    assign kw = kw_raw | strip
-                    if kw != blank
-                      if loop_probe contains kw or loop_pt contains kw
-                        assign card_match = true
-                        break
-                      endif
-                    endif
-                  endfor
-                -%}
-                {% if block.settings.tab_name != blank %}
-                  {% if card_match %}
-                    {% assign shown = shown | plus: 1 %}
-                    {% assign skip_card_product_styles = true %}
-                    <li>
-                      {% render 'card-product',
-                        card_product: product_tab,
-                        media_aspect_ratio: section.settings.image_ratio,
-                        image_shape: section.settings.image_shape,
-                        show_secondary_image: section.settings.show_secondary_image,
-                        show_vendor: section.settings.show_vendor,
-                        show_rating: section.settings.show_rating,
-                        skip_styles: skip_card_product_styles,
-                        section_id: section.id,
-                        quick_add: section.settings.quick_add
-                      %}
-                    </li>
-                  {% endif %}
-                {% else %}
-                  {% assign shown = shown | plus: 1 %}
-                  {% assign skip_card_product_styles = true %}
-                  <li>
-                    {% render 'card-product',
-                      card_product: product_tab,
-                      media_aspect_ratio: section.settings.image_ratio,
-                      image_shape: section.settings.image_shape,
-                      show_secondary_image: section.settings.show_secondary_image,
-                      show_vendor: section.settings.show_vendor,
-                      show_rating: section.settings.show_rating,
-                      skip_styles: skip_card_product_styles,
-                      section_id: section.id,
-                      quick_add: section.settings.quick_add
-                    %}
-                  </li>
-                {% endif %}
-                {% if shown >= 6 %}
-                  {% break %}
-                {% endif %}
-              {% endfor %}
+              {{ tab_cards }}
             {% endunless %}
           </ul>
         </div>

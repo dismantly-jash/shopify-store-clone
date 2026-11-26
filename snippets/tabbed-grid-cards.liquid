@@ -1,0 +1,52 @@
+{%- comment -%}
+  Cards for one tab of the home tabbed product grid (sections/tabbed-product-grid.liquid).
+
+  products   the collection drop to scan, inside the caller's {% paginate %} so the
+             whole catalogue is seen, not Liquid's first 50
+  tab_types  the part types this tab lists, downcased, as '|engine|motor|'
+  tab_name   the tab's name; blank means every part qualifies
+  limit      how many cards to render
+  section    the section, for the card settings
+
+  A part qualifies when its custom.part_type is exactly one of tab_types (case
+  aside). That is the same test the tab's View All link makes on the search page
+  (filter.p.m.custom.part_type=…), so the tab and View All show the same parts.
+  Matching the title or a substring used to put an "Engine Fuse Box" under Engines.
+{%- endcomment -%}
+{%- liquid
+  assign shown = 0
+-%}
+{%- for product_tab in products -%}
+  {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+  {%- if product_tab.metafields.custom.type == 'VEHICLE' -%}{%- continue -%}{%- endif -%}
+  {%- liquid
+    assign card_match = false
+    if tab_name == blank
+      assign card_match = true
+    else
+      assign pt = product_tab.metafields.custom.part_type.value | downcase | strip
+      if pt != blank
+        assign probe = '|' | append: pt | append: '|'
+        if tab_types contains probe
+          assign card_match = true
+        endif
+      endif
+    endif
+  -%}
+  {%- if card_match -%}
+    {%- assign shown = shown | plus: 1 -%}
+    <li>
+      {% render 'card-product',
+        card_product: product_tab,
+        media_aspect_ratio: section.settings.image_ratio,
+        image_shape: section.settings.image_shape,
+        show_secondary_image: section.settings.show_secondary_image,
+        show_vendor: section.settings.show_vendor,
+        show_rating: section.settings.show_rating,
+        skip_styles: true,
+        section_id: section.id,
+        quick_add: section.settings.quick_add
+      %}
+    </li>
+  {%- endif -%}
+{%- endfor -%}
