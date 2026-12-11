@@ -349,3 +349,123 @@
 .contact-info-section .desc-text p + p {
   margin-top: 28px;
 }
+
+/* FAQs and the copy after them (Hi Tech, Figma 18046-9248): left-aligned in the
+   description's 1114px column. Questions are uppercase and semibold with a chevron
+   that turns when open; answers lead with a bold "A:". Tables match the policy
+   pages': a grey rule under each row, the header row and first column semibold. */
+.contact-info-section .contact-copy {
+  max-width: 1114px;
+  margin: 48px auto 0;
+  padding: 0 20px;
+  text-align: left;
+  color: #303030;
+}
+@media screen and (min-width: 990px) {
+  .contact-info-section .contact-copy {
+    padding: 0;
+  }
+}
+.contact-info-section .contact-copy__heading,
+.contact-info-section .contact-copy__more h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  color: #000;
+  text-transform: uppercase;
+}
+.contact-info-section .contact-faqs .contact-copy__heading {
+  text-transform: none;
+}
+.contact-info-section .contact-faqs {
+  margin-bottom: 48px;
+}
+.contact-info-section .contact-faq {
+  padding: 10px 0;
+}
+.contact-info-section .contact-faq__question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: #000;
+  text-transform: uppercase;
+}
+.contact-info-section .contact-faq__question::-webkit-details-marker {
+  display: none;
+}
+.contact-info-section .contact-faq__chevron {
+  flex: none;
+  transition: transform 0.2s ease;
+}
+.contact-info-section .contact-faq[open] .contact-faq__chevron {
+  transform: rotate(180deg);
+}
+.contact-info-section .contact-faq__answer {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 24px;
+  color: #303030;
+}
+.contact-info-section .contact-faq__answer strong {
+  color: #000;
+}
+.contact-info-section .contact-copy__more h3 {
+  margin: 24px 0 8px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: #000;
+  text-transform: uppercase;
+}
+.contact-info-section .contact-copy__more h2 + h3 {
+  margin-top: 0;
+}
+.contact-info-section .contact-copy__more p,
+.contact-info-section .contact-copy__more li {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 24px;
+  color: #303030;
+}
+.contact-info-section .contact-copy__more * + h2 {
+  margin-top: 48px;
+}
+.contact-info-section .contact-copy__more table {
+  width: 100%;
+  margin: 0 0 24px;
+  border-collapse: collapse;
+  border-style: none;
+  box-shadow: none;
+  font-size: 15px;
+  line-height: 22px;
+  color: #000;
+}
+.contact-info-section .contact-copy__more th,
+.contact-info-section .contact-copy__more td {
+  padding: 12px 24px 12px 0;
+  border: none;
+  border-bottom: 1px solid #d8d8d8;
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+.contact-info-section .contact-copy__more table > :first-child > tr:first-child > * {
+  padding-top: 0;
+}
+.contact-info-section .contact-copy__more th,
+.contact-info-section .contact-copy__more tr > :first-child {
+  font-weight: 600;
+}
+@media screen and (max-width: 749px) {
+  .contact-info-section .contact-copy__more table {
+    display: block;
+    overflow-x: auto;
+  }
+}
