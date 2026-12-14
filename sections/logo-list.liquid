@@ -1,4 +1,4 @@
-<section class="logo-list-section center section-{{ section.id }}-padding section-{{ section.id }}">
+<section class="logo-list-section{% if section.blocks.size <= 3 %} logo-list-section--few{% endif %} center section-{{ section.id }}-padding section-{{ section.id }}">
   <div class="page-width">
     {% if section.settings.logo_text != blank %}
       <p class="logo-list-text" style="color: {{ section.settings.logo_text_color }};">{{ section.settings.logo_text }}</p>
@@ -73,18 +73,35 @@
      parent and pushed the whole document wider than the viewport. The items
      may now shrink, and the strip is capped at its parent's width so it can
      never move the page again. */
+  /* CLI-1170: the strip used to take width: 100% of the row, so beside the
+     side text it claimed all the space it could. On Prestige, with one logo and
+     "Your Trusted Mercedes-Benz Specialist", the heading was squeezed into a
+     narrow column and wrapped, and the lone tile sat in a wide empty box. Both
+     now size to their content and are centred together. A long heading can
+     take up to 65% of the row and wraps after that; the tiles shrink to make
+     room for it (they keep min-width: 0). */
+  .logo-list-text {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 65%;
+  }
   .logo-list-logos {
     display: flex;
     flex-wrap: nowrap;
     justify-content: center;
     align-items: center;
     gap: 24px;
-    width: 100%;
+    flex: 0 1 auto;
+    width: auto;
     max-width: 100%;
     min-width: 0;
   }
   .logo-list-logos .logo-list-logo-item {
     flex: 0 1 {{ section.settings.logo_item_width }}px;
+    /* CLI-1170: the strip is now as wide as its content, and a flex container
+       measures its content from each item's width, not its flex-basis, so
+       without this the tiles shrank to their logo's width. */
+    width: {{ section.settings.logo_item_width }}px;
     min-width: 0;
     max-width: {{ section.settings.logo_item_width }}px;
     background: #fff;
@@ -121,6 +138,47 @@
     align-items: center;
     justify-content: center;
   }
+  /* CLI-1170: tile sizes are set for a strip of eight or nine makes. With one
+     to three logos the tiles were left small, which made them look squashed
+     beside the heading. In the design a single specialist logo and its heading
+     fill the strip, so with three or fewer logos the tiles, logos and heading
+     are drawn larger. */
+  {%- liquid
+    assign few_tile_w = section.settings.logo_item_width | times: 1.2 | round
+    assign few_tile_h = section.settings.logo_item_height | times: 1.6 | round
+    assign few_img_h = section.settings.logo_max_height | times: 1.4 | round
+    assign few_img_w = section.settings.logo_max_width | default: 56 | times: 1.4 | round
+  -%}
+  .section-{{ section.id }}.logo-list-section--few .page-width {
+    gap: 24px;
+  }
+  .section-{{ section.id }}.logo-list-section--few .logo-list-text {
+    font-size: clamp(24px, 2.6vw, 38px);
+    line-height: 1.25;
+  }
+  .section-{{ section.id }}.logo-list-section--few .logo-list-logos .logo-list-logo-item {
+    flex: 0 1 {{ few_tile_w }}px;
+    width: {{ few_tile_w }}px;
+    max-width: {{ few_tile_w }}px;
+    height: {{ few_tile_h }}px;
+  }
+  .section-{{ section.id }}.logo-list-section--few .logo-list-logo-item img {
+    height: {{ few_img_h }}px;
+    max-height: {{ few_img_h }}px;
+    max-width: {{ few_img_w }}px;
+  }
+  @media screen and (max-width: 680px) {
+    /* One to three tiles stay centred under the heading rather than filling
+       the left cells of the two-column phone grid. */
+    .section-{{ section.id }}.logo-list-section--few .page-width {
+      gap: 16px;
+    }
+    .section-{{ section.id }}.logo-list-section--few .logo-list-logos {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+  }
     .section-{{ section.id }}-padding {
       padding-top: {{ section.settings.mobile_padding_top }}px;
       padding-bottom: {{ section.settings.mobile_padding_bottom }}px;
@@ -141,6 +199,9 @@
       padding-right: 12px;
       gap: 0px;
       flex-direction: column;
+    }
+    .logo-list-text {
+      max-width: none;
     }
     .logo-list-logos {
       display: grid;
